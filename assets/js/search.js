@@ -49,17 +49,16 @@
   }
 
   function mount(dataset) {
-    if (mounted || document.querySelector('.sidebar .search')) return;
-    var sidebar = document.querySelector('.sidebar');
-    var nav = sidebar && sidebar.querySelector('.sidebar-nav');
-    if (!sidebar || !nav) return;
+    var nav = document.querySelector('.app-nav');
+    if (mounted || !nav) return;
     mounted = true;
 
     var root = document.createElement('div');
-    root.className = 'search';
+    root.className = 'top-search';
     root.setAttribute('role', 'search');
     root.innerHTML = '<label><span class="visually-hidden">搜索全部档案</span><input type="search" autocomplete="off" placeholder="搜索念头、年份或关键词" aria-controls="idea-search-results"></label><div id="idea-search-results" class="search-results" aria-live="polite" hidden></div>';
-    sidebar.insertBefore(root, nav);
+    // Keep the search field alive when Docsify replaces the navbar's contents.
+    nav.before(root);
 
     var input = root.querySelector('input');
     var panel = root.querySelector('.search-results');
@@ -81,6 +80,14 @@
     }
 
     input.addEventListener('input', render);
+    input.addEventListener('focus', render);
+    document.addEventListener('pointerdown', function (event) {
+      if (!root.contains(event.target)) panel.hidden = true;
+    });
+    document.addEventListener('focusin', function (event) {
+      if (!root.contains(event.target)) panel.hidden = true;
+    });
+    window.addEventListener('hashchange', function () { panel.hidden = true; });
     input.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') {
         input.value = '';

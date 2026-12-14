@@ -254,31 +254,120 @@ html[data-theme='dark'] .theme-toggle svg { transform: rotate(180deg); }
 .idea-toast[data-state='error'] { background: var(--danger); color: #fff; }
 
 /* Navigation */
+:root {
+  --topbar-height: 60px;
+  --topbar-inset: clamp(1.25rem, 3.6vw, 3.8rem);
+  --nav-active: #158563;
+}
+html[data-theme='dark'] { --nav-active: #6cdbb6; }
+
 .app-nav {
-  display: none;
+  align-items: center;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  display: flex;
   font-family: system-ui, "PingFang SC", sans-serif;
-  margin: 1.2rem 4.6rem 0 0;
+  height: var(--topbar-height);
+  inset: 0 0 auto;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0 4.6rem 0 var(--topbar-inset);
+  position: fixed;
+  z-index: 45;
 }
-
-.cover .app-nav { display: block; }
-
-.app-nav a {
+.app-nav > ul {
+  align-items: center;
+  display: flex;
+  gap: clamp(1rem, 1.9vw, 2.25rem);
+  padding: 0;
+}
+.app-nav > ul > li { margin: 0; padding: 0; }
+/* Docsify also matches the home link on nested routes. Use aria-current here. */
+.app-nav a.active { border-bottom: 0; color: var(--text); }
+.app-nav :is(a, button), #top-menu-toggle {
+  background: none;
+  border: 0;
+  border-radius: 0;
   color: var(--text);
-  font-size: .84rem;
+  cursor: pointer;
+  font: 400 .88rem/1.55 system-ui, "PingFang SC", sans-serif;
   letter-spacing: .04em;
+  padding: 0;
   text-decoration: none;
+  white-space: nowrap;
 }
-
-.app-nav a:hover,
-.app-nav li.active > a { color: var(--accent); }
-
-.app-nav li ul {
+.app-nav > ul > li > :is(a, button), #top-menu-toggle {
+  align-items: center;
+  display: inline-flex;
+  gap: .46rem;
+  height: 2.15rem;
+  position: relative;
+}
+.app-nav button::after, #top-menu-toggle::after {
+  border-bottom: 1.6px solid;
+  border-right: 1.6px solid;
+  content: "";
+  height: .38rem;
+  margin-top: -.24rem;
+  transform: rotate(45deg);
+  transition: transform .16s ease;
+  width: .38rem;
+}
+.app-nav button[aria-expanded=true]::after, #top-menu-toggle[aria-expanded=true]::after {
+  transform: translateY(.18rem) rotate(225deg);
+}
+.app-nav > ul > li > :is(a, button)::before {
+  background: currentColor;
+  bottom: .17rem;
+  content: "";
+  height: 2px;
+  left: 0;
+  position: absolute;
+  right: 0;
+  transform: scaleX(var(--nav-underline, 0));
+  transition: transform .16s ease;
+}
+.app-nav > ul > li > :is(button[aria-expanded=true], a:hover, button:hover),
+.app-nav:not(:has(button[aria-expanded=true])) > ul > li > a[aria-current],
+.app-nav:not(:has(button[aria-expanded=true])) .is-current > button {
+  color: var(--nav-active);
+  --nav-underline: 1;
+}
+.app-nav > ul > li > ul {
   background: var(--surface-solid);
-  border-color: var(--line);
-  box-shadow: 0 10px 28px rgba(24, 26, 34, .09);
+  border: 1px solid var(--accent-soft);
+  border-radius: 5px;
+  box-shadow: var(--shadow);
+  display: block;
+  max-height: calc(100dvh - var(--topbar-height) - 1rem);
+  min-width: 7.8rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .45rem 0;
+  right: 50%;
+  scrollbar-width: thin;
+  text-align: center;
+  top: calc(100% - 1px);
+  transform: translateX(50%);
 }
-
-.github-corner { opacity: .58; transition: opacity .18s ease; }
+.app-nav > ul > li:last-child > ul { right: 0; transform: none; }
+.app-nav li ul li { margin: 0; padding: 0; }
+.app-nav li ul li a {
+  color: var(--text);
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+  line-height: 1.5;
+  padding: .52rem 1.15rem;
+}
+.app-nav li ul li a:is(:hover, :focus-visible, [aria-current]) {
+  background-color: var(--accent-pale);
+  color: var(--accent-strong);
+  outline-offset: -2px;
+}
+.app-nav li ul a[aria-current] { font-weight: 650; }
+#top-menu-toggle { display: none; }
+.github-corner { position: fixed; z-index: 46; opacity: .58; transition: opacity .18s ease; }
 .github-corner:hover { opacity: 1; }
 .github-corner svg { color: var(--paper); fill: var(--accent); height: 54px; width: 54px; }
 .sidebar-toggle { display: none; }
@@ -287,6 +376,8 @@ html[data-theme='dark'] .theme-toggle svg { transform: rotate(180deg); }
   background: var(--surface-solid);
   border-right: 1px solid var(--line);
   color: var(--text);
+  padding-top: 0;
+  top: var(--topbar-height);
   width: var(--sidebar-width);
 }
 
@@ -349,57 +440,41 @@ html[data-theme='dark'] .theme-toggle svg { transform: rotate(180deg); }
 .sidebar-nav .app-sub-sidebar { border-left: 1px solid var(--line); margin: .35rem 0 .7rem .45rem; padding-left: .7rem; }
 .sidebar-nav .app-sub-sidebar a { color: var(--text-muted); font-size: .79rem; }
 
-.sidebar .search {
-  border-bottom: 1px solid var(--line);
-  margin: 0 1rem 1rem;
-  padding: .35rem 0 1rem;
-  position: relative;
+.top-search {
+  font: .8rem/1.5 system-ui, "PingFang SC", sans-serif;
+  left: var(--topbar-inset);
+  position: fixed;
+  top: calc((var(--topbar-height) - 2.4rem) / 2);
+  width: clamp(14rem, 21vw, 20rem);
+  z-index: 47;
 }
-
-.sidebar .search label { display: block; position: relative; }
-
-.sidebar .search label::before {
-  border: 1.6px solid var(--text-muted);
-  border-radius: 50%;
-  content: "";
-  height: 8px;
-  left: .82rem;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-58%);
-  width: 8px;
-}
-
-.sidebar .search label::after {
-  background: var(--text-muted);
-  content: "";
-  height: 1.5px;
-  left: 1.45rem;
-  position: absolute;
-  top: 58%;
-  transform: rotate(45deg);
-  width: 6px;
-}
-
-.sidebar .search input {
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
+.top-search input {
+  background: var(--accent-pale);
+  border: 1px solid transparent;
+  border-radius: 8px;
   color: var(--ink);
-  font-family: system-ui, "PingFang SC", sans-serif;
-  font-size: .8rem;
-  padding: .72rem .75rem .72rem 2.25rem;
+  height: 2.4rem;
+  padding: .5rem .9rem;
   width: 100%;
 }
-
-.sidebar .search input:focus { border-color: var(--accent); box-shadow: none; outline: none; }
-
+.top-search input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
 .search-results {
   background: var(--surface-solid);
-  max-height: min(56vh, 460px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  left: 0;
+  max-height: min(65vh, 500px);
   overflow-y: auto;
-  padding-top: .4rem;
+  overscroll-behavior: contain;
+  padding: .25rem 1rem;
+  position: absolute;
+  top: calc(100% + .5rem);
+  width: min(26rem, 90vw);
 }
 
 .search-results a {
@@ -432,6 +507,15 @@ html[data-theme='dark'] .theme-toggle svg { transform: rotate(180deg); }
 }
 
 .sidebar-tree-parent { padding-right: 1.65rem; position: relative; }
+.sidebar-years {
+  display: inline-block;
+  color: var(--text-muted);
+  font-size: .81em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: nowrap;
+}
 .sidebar-tree-level-2 > .sidebar-group-toggle { height: 22px; right: -.15rem; top: -.08rem; width: 22px; }
 .sidebar-tree-level-2 > .sidebar-group-toggle::before { height: 5px; left: 7px; top: 6px; width: 5px; }
 
@@ -466,7 +550,7 @@ body:not(.close) .content { left: var(--sidebar-width); }
   max-width: var(--content-width);
   min-height: 100vh;
   min-height: 100svh;
-  padding: 4.8rem 3.8rem 7rem;
+  padding: calc(var(--topbar-height) + 1.85rem) 3.8rem 7rem;
 }
 
 .markdown-section > * { max-width: 100%; }
@@ -482,7 +566,7 @@ body:not(.close) .content { left: var(--sidebar-width); }
   letter-spacing: .01em;
 }
 
-.markdown-section :is(h2, h3, h4) { scroll-margin-top: 5rem; }
+.markdown-section :is(h1, h2, h3, h4, h5) { scroll-margin-top: calc(var(--topbar-height) + 1rem); }
 
 .markdown-section h1 {
   border-bottom: 1px solid var(--line);
@@ -859,6 +943,7 @@ body.archive-page .page-count { display: none; }
   color: #4f515b;
   min-height: 100vh;
   min-height: 100svh;
+  padding-top: var(--topbar-height);
   overflow: hidden;
   position: relative;
 }
@@ -953,9 +1038,6 @@ body.archive-page .page-count { display: none; }
 .cover .cover-button:hover,
 .cover .cover-random:hover { background: #513357; border-color: #513357; color: #fff; transform: translateY(-1px); }
 
-.cover .app-nav { z-index: 3; }
-.cover .app-nav a { color: #51535e; }
-.cover .app-nav a:hover { color: #6d4b75; }
 .cover .github-corner { display: none; }
 
 @keyframes cover-rise {
@@ -1222,23 +1304,19 @@ div.comments-box::before { background: var(--surface); border-bottom: 1px solid 
 @media (max-width: 1040px) {
   :root { --base-font-size: 16px; }
 
-  .app-nav {
-    background: var(--surface-solid);
-    border-bottom: 1px solid var(--line);
-    margin: 0;
-    overflow-x: auto;
-    padding: .72rem 3.4rem .72rem 4.05rem;
-    position: fixed;
-    white-space: nowrap;
-    width: 100%;
-  }
-  .app-nav li { margin: 0 .8rem 0 0; }
+  main { z-index: auto; }
+  .app-nav { padding-right: 1.2rem; }
+  .app-nav > ul { gap: 1rem; }
+  .top-search { left: 4.25rem; width: min(13.5rem, calc(100vw - 46rem)); }
+  .app-nav > ul > li:nth-last-child(2) > ul { right: 0; transform: none; }
+  .sidebar-toggle { z-index: 48; }
+  body.close .app-nav { display: flex; }
 
   .sidebar {
     box-shadow: 10px 0 30px rgba(24, 26, 34, .1);
     left: 0;
     max-width: 310px;
-    padding-top: 3.4rem;
+    padding-top: 0;
     transform: translateX(-100%);
     width: 87vw;
   }
@@ -1268,7 +1346,7 @@ div.comments-box::before { background: var(--surface); border-bottom: 1px solid 
   body.close .content,
   body:not(.close) .content { left: 0 !important; transform: none !important; }
 
-  .markdown-section { border-left: 0; border-right: 0; line-height: 1.84; padding: 3.9rem 1.45rem 7.5rem; }
+  .markdown-section { border-left: 0; border-right: 0; line-height: 1.84; padding: calc(var(--topbar-height) + 1.5rem) 1.45rem 7.5rem; }
   .markdown-section h1 { font-size: 2.1rem; margin-bottom: 2.05rem; padding-bottom: 1.15rem; }
   .markdown-section h2 { font-size: 1.35rem; margin-top: 3.2rem; padding-left: 1rem; }
   .markdown-section h2.has-section-fold { padding-left: 2.2rem; }
@@ -1315,6 +1393,63 @@ div.comments-box::before { background: var(--surface); border-bottom: 1px solid 
   .year-river-bars { grid-template-columns: repeat(var(--year-count, 1), minmax(48px, 1fr)); }
 }
 
+@media (max-width: 920px) {
+  #top-menu-toggle {
+    display: inline-flex;
+    height: var(--topbar-height);
+    padding: 0 1rem;
+    position: fixed;
+    right: env(safe-area-inset-right);
+    top: 0;
+    z-index: 46;
+  }
+  .top-search {
+    left: max(4.15rem, calc(env(safe-area-inset-left) + 3.5rem));
+    right: calc(5.2rem + env(safe-area-inset-right));
+    width: auto;
+  }
+  .top-search input { font-size: 1rem; }
+  .top-search input::placeholder { font-size: .84rem; }
+  .search-results { left: -.5rem; width: min(26rem, calc(100vw - 5rem)); }
+  .app-nav > ul {
+    background: var(--surface-solid);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    display: none;
+    max-height: calc(100dvh - var(--topbar-height) - 1rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: .35rem;
+    position: absolute;
+    right: .6rem;
+    text-align: left;
+    top: 100%;
+    width: min(20rem, calc(100vw - 1.2rem));
+  }
+  .app-nav.menu-open > ul { display: block; }
+  .app-nav > ul > li { display: block; }
+  .app-nav > ul > li > :is(button, a) {
+    font-size: .95rem;
+    height: 2.8rem;
+    justify-content: space-between;
+    padding: 0 1rem;
+    width: 100%;
+  }
+  .app-nav > ul > li > :is(button, a)::before { display: none; }
+  .app-nav > ul > li > ul {
+    background: var(--paper);
+    border: 0;
+    box-shadow: none;
+    max-height: none;
+    position: static;
+    text-align: left;
+    transform: none;
+    width: 100%;
+  }
+  .app-nav li ul li a { font-size: .88rem; padding: .65rem 1.55rem; white-space: normal; }
+}
+
 @media (max-width: 620px) {
   .article-meta-row { align-items: center; }
   .diary-calendar-popover {
@@ -1349,6 +1484,8 @@ div.comments-box::before { background: var(--surface); border-bottom: 1px solid 
 }
 
 @media print {
+  #top-menu-toggle,
+  .top-search,
   .sidebar,
   .app-nav,
   .theme-toggle,

@@ -213,7 +213,10 @@
     if (state.year !== '全部') params.set('year', state.year);
     if (state.favoritesOnly) params.set('favorites', '1');
     var base = (global.location.hash || '#/docs/archive.md').split('?')[0];
-    global.history.replaceState(null, '', base + (params.toString() ? '?' + params.toString() : ''));
+    var hash = base + (params.toString() ? '?' + params.toString() : '');
+    if (hash === global.location.hash) return;
+    global.history.replaceState(null, '', hash);
+    document.dispatchEvent(new CustomEvent('doc-ideas:archive-filter'));
   }
 
   function archiveItem(entry) {
@@ -230,28 +233,31 @@
 
   function mountArchive(dataset) {
     var root = document.getElementById('ideas-archive');
-    if (!root) return;
-    var state = queryState();
+    if (!root || currentRoute() !== '/docs/archive') return;
+    var state;
     var categories = ['全部'].concat(dataset.categories.map(function (item) { return item.name; }));
-    if (categories.indexOf(state.category) < 0) state.category = '全部';
     var years = dataset.years.slice().reverse();
 
     root.innerHTML = '<div class="archive-controls">' +
-      '<div class="archive-search-row"><label><span class="visually-hidden">筛选档案</span><input type="search" value="' + escapeHtml(state.query) + '" placeholder="在标题、摘要与章节中筛选"></label>' +
+      '<div class="archive-search-row"><label><span class="visually-hidden">筛选档案</span><input type="search" placeholder="在标题、摘要与章节中筛选"></label>' +
       '<label><span class="visually-hidden">按年份筛选</span><select><option value="全部">全部年份</option>' +
-      years.map(function (row) { return '<option value="' + escapeHtml(row.year) + '"' + (String(row.year) === state.year ? ' selected' : '') + '>' + escapeHtml(row.year) + ' 年</option>'; }).join('') +
+      years.map(function (row) { return '<option value="' + escapeHtml(row.year) + '">' + escapeHtml(row.year) + ' 年</option>'; }).join('') +
       '</select></label></div>' +
       '<div class="archive-filter-row" role="group" aria-label="按主题筛选">' +
-      categories.map(function (category) { return '<button type="button" data-category="' + escapeHtml(category) + '" aria-pressed="' + (category === state.category) + '">' + escapeHtml(category) + '</button>'; }).join('') +
-      '<button type="button" data-favorites-only aria-pressed="' + state.favoritesOnly + '">我的收藏</button></div></div>' +
+      categories.map(function (category) { return '<button type="button" data-category="' + escapeHtml(category) + '">' + escapeHtml(category) + '</button>'; }).join('') +
+      '<button type="button" data-favorites-only>我的收藏</button></div></div>' +
       '<div class="archive-summary"></div><div class="archive-list"></div>';
 
     var input = root.querySelector('input[type="search"]');
     var select = root.querySelector('select');
+    var filters = root.querySelectorAll('[data-category]');
+    var favoritesOnly = root.querySelector('[data-favorites-only]');
     var summary = root.querySelector('.archive-summary');
     var list = root.querySelector('.archive-list');
 
     function render() {
+      filters.forEach(function (item) { item.setAttribute('aria-pressed', String(item.dataset.category === state.category)); });
+      favoritesOnly.setAttribute('aria-pressed', String(state.favoritesOnly));
       var needle = state.query.trim().toLocaleLowerCase('zh-CN');
       var favorites = new Set(readFavorites().map(function (item) { return item.route; }));
       var rows = dataset.entries.filter(function (entry) {
@@ -264,33 +270,49 @@
       });
       summary.innerHTML = '<span>找到 ' + rows.length.toLocaleString('zh-CN') + ' 篇</span><span>' + (state.favoritesOnly ? '仅当前浏览器收藏' : '共 ' + dataset.summary.entries + ' 篇') + '</span>';
       list.innerHTML = rows.length ? rows.map(archiveItem).join('') : '<p class="archive-empty">这一组筛选还没有留下记录。</p>';
-      updateArchiveUrl(state);
     }
 
-    input.addEventListener('input', function () { state.query = input.value; render(); });
-    select.addEventListener('change', function () { state.year = select.value; render(); });
-    root.querySelectorAll('[data-category]').forEach(function (button) {
+    function applyFilters() {
+      updateArchiveUrl(state);
+      render();
+    }
+
+    input.addEventListener('input', function () { state.query = input.value; applyFilters(); });
+    select.addEventListener('change', function () { state.year = select.value; applyFilters(); });
+    filters.forEach(function (button) {
       button.addEventListener('click', function () {
         state.category = button.dataset.category;
-        root.querySelectorAll('[data-category]').forEach(function (item) { item.setAttribute('aria-pressed', String(item === button)); });
-        render();
+        applyFilters();
       });
     });
-    root.querySelector('[data-favorites-only]').addEventListener('click', function (event) {
+    favoritesOnly.addEventListener('click', function () {
       state.favoritesOnly = !state.favoritesOnly;
-      event.currentTarget.setAttribute('aria-pressed', String(state.favoritesOnly));
-      render();
+      applyFilters();
     });
     list.addEventListener('click', function (event) {
       var button = event.target.closest('[data-favorite-route]');
       if (!button) return;
       var entry = dataset.entries.find(function (item) { return item.route === button.dataset.favoriteRoute; });
       if (entry) toggleFavorite(entry);
-      render();
     });
-    document.addEventListener('doc-ideas:favorites-changed', render, { once: true });
-    render();
+    root.refreshArchive = function () {
+      state = queryState();
+      if (categories.indexOf(state.category) < 0) state.category = '全部';
+      input.value = state.query;
+      select.value = state.year;
+      render();
+    };
+    root.refreshArchive();
   }
+
+  // Docsify can keep the same article when only the hash query changes.
+  // Resolve the current archive on each event so old filters cannot rewrite a new route.
+  function refreshCurrentArchive() {
+    var root = document.getElementById('ideas-archive');
+    if (root && root.refreshArchive && currentRoute() === '/docs/archive') root.refreshArchive();
+  }
+  global.addEventListener('hashchange', refreshCurrentArchive);
+  document.addEventListener('doc-ideas:favorites-changed', refreshCurrentArchive);
 
   function mount(dataset) {
     mountArchiveYears(dataset);

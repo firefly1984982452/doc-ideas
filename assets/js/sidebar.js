@@ -6,7 +6,7 @@
   }
 
   function groupTitle(item) {
-    var label = item.querySelector(':scope > p > strong, :scope > strong, :scope > a');
+    var label = item.querySelector(':scope > p > strong, :scope > strong, :scope > a') || directChild(item, 'P');
     if (label) return label.textContent.trim();
     var text = Array.from(item.childNodes).filter(function (node) { return node.nodeType === Node.TEXT_NODE; })
       .map(function (node) { return node.textContent; }).join(' ').trim();
@@ -32,9 +32,32 @@
     return 'doc-ideas:sidebar:' + level + ':' + identity;
   }
 
+  function appendStageYears(item, list, title) {
+    if (!item.matches('.sidebar-nav > ul > li > ul > li') || /^\d{4}\s*年$/.test(title)) return;
+    var heading = directChild(item, 'P');
+    if (!heading || heading.querySelector('a, .sidebar-years')) return;
+
+    // Use only direct yearbook and diary links, never dates from the article outline.
+    var years = [];
+    list.querySelectorAll(':scope > li > a, :scope > li > p > a').forEach(function (link) {
+      var match = link.textContent.trim().match(/^(\d{4})\s*年(?:历(?:及月总结)?|的只言片语)$/);
+      if (match) years.push(Number(match[1]));
+    });
+    if (!years.length) return;
+    var first = Math.min(...years);
+    var last = Math.max(...years);
+    var range = document.createElement('span');
+    range.className = 'sidebar-years';
+    range.textContent = '（' + first + (first === last ? '' : '–' + last) + '）';
+    heading.appendChild(range);
+  }
+
   function mountItem(item, list, level) {
     if (!list || item.querySelector(':scope > .sidebar-group-toggle')) return;
     var title = groupTitle(item);
+    var key = storageKey(item, title, level);
+    appendStageYears(item, list, title);
+    title = groupTitle(item);
     var button = document.createElement('button');
     button.type = 'button';
     button.className = 'sidebar-group-toggle';
@@ -45,11 +68,11 @@
     list.classList.add('sidebar-collapsible');
 
     var saved = null;
-    var key = storageKey(item, title, level);
     try { saved = sessionStorage.getItem(key); } catch (error) { /* Ignore storage errors. */ }
+    var compact = document.documentElement.hasAttribute('data-compact-sidebar');
     var expanded = item.classList.contains('active') || list.querySelector('.active') || containsCurrentLink(list)
       ? true
-      : saved !== '0';
+      : (compact ? saved === '1' : saved !== '0');
 
     function update(next, persist) {
       expanded = next;

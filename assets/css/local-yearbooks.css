@@ -1,0 +1,218 @@
+/* This stylesheet is linked only when the local yearbook collection is enabled. */
+.markdown-section:has(#各阶段年历) table {
+  display: table;
+  font: 1rem/1.85 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  margin: 1.1rem 0;
+  white-space: normal;
+}
+.markdown-section:has(#各阶段年历) table tr { background: transparent; border: none; }
+.markdown-section:has(#各阶段年历) :is(th, td) {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: .74rem .3rem .74rem 0;
+  text-align: left;
+}
+.markdown-section:has(#各阶段年历) tr > :first-child { width: 34%; }
+.markdown-section:has(#各阶段年历) td a {
+  color: var(--accent-strong);
+  display: inline-block;
+  border: 0;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  margin: 0 .12em;
+  white-space: nowrap;
+}
+.markdown-section:has(#各阶段年历) td a::before {
+  content: "";
+  display: inline-block;
+  width: .94em;
+  height: 1em;
+  margin-right: .26em;
+  vertical-align: -.12em;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 18' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round' d='M10 1H4a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V6ZM9.5 1v4a1.5 1.5 0 0 0 1.5 1.5h4'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.markdown-section:has(#各阶段年历) td a:hover { color: var(--accent); text-decoration: underline; }
+.sidebar-nav p.active > a { color: var(--accent); font-weight: 650; }
+.markdown-section:has(#各阶段年历) h2 { margin-top: 2rem; }
+.markdown-section:has(#各阶段年历) .article-meta-row { margin-bottom: 0; }
+.markdown-section:has(#各阶段年历) > p { text-indent: 0; }
+
+.markdown-section:has(blockquote a[href$="/各阶段年历"]) table:has(th:nth-child(7)),
+.markdown-section table:has(img[src*="/yearbook-photos/"]) {
+  display: table;
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.65;
+}
+.markdown-section table:has(img[src*="/yearbook-photos/"]) :is(th, td) {
+  background: var(--surface-solid);
+  color: var(--text);
+  font-size: .88rem;
+  font-weight: 400;
+  padding: .6rem;
+  vertical-align: top;
+}
+.markdown-section table img[src*="/yearbook-photos/"] {
+  width: 100%;
+  height: clamp(120px, 20vw, 225px);
+  object-fit: contain;
+  margin: 0 auto .55rem;
+  box-shadow: none;
+}
+.markdown-section table img[src*="/yearbook-photos/"] + br { display: none; }
+@media (max-width: 768px) {
+  body:has(.markdown-section #各阶段年历, .markdown-section > blockquote a[href$="/各阶段年历"], .markdown-section img[src*="/yearbook-photos/"]) {
+    .idea-tools {
+      position: absolute;
+      top: calc(var(--topbar-height) + .55rem);
+      bottom: auto;
+      right: 1rem;
+    }
+    .page-count > span { float: left !important; }
+  }
+  .markdown-section:has(#各阶段年历) table { font-size: .9rem; }
+  .markdown-section:has(#各阶段年历) tr > :first-child { width: 37%; text-wrap: balance; }
+  .markdown-section:has(#各阶段年历) td + td { font-size: 0; }
+  .markdown-section:has(#各阶段年历) td a { margin: 0; min-width: 4.35em; font-size: .875rem; line-height: 2.35; }
+  .markdown-section:has(blockquote a[href$="/各阶段年历"]) table:has(th:nth-child(7)) :is(td, th) {
+    font-size: .8rem;
+    padding: .5rem .1rem;
+  }
+  .markdown-section table:has(img[src*="/yearbook-photos/"]) {
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .markdown-section table:has(img[src*="/yearbook-photos/"]) :is(thead, tbody, tr) { display: contents; }
+  .markdown-section table:has(img[src*="/yearbook-photos/"]) :is(td, th) { border: 0; padding: 0; }
+  .markdown-section table:has(img[src*="/yearbook-photos/"]) :is(td, th):not(:has(img)) { display: none; }
+  .markdown-section table img[src*="/yearbook-photos/"] { height: 42vw; }
+  .markdown-section table:has(img[src*="/yearbook-photos/"]):has(th:only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .markdown-section table th:only-child img[src*="/yearbook-photos/"] {
+    height: auto;
+    max-height: 65vw;
+  }
+}
+
+/* QQ 空间记录只在本机年历中显示。 */
+.markdown-section table:has(.qz-jump) {
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.markdown-section .qz-jump {
+  display: inline-block;
+  font-size: .78rem;
+  line-height: 1.45;
+  margin-top: .22rem;
+  padding: .12rem .42rem;
+  border: 0;
+  border-radius: .3rem;
+  color: var(--accent-strong);
+  background: var(--accent-pale);
+  text-decoration: none;
+}
+.markdown-section .qz-jump:hover, .markdown-section .qz-jump:focus-visible {
+  background: var(--accent-soft);
+}
+.markdown-section td:has(.qz-preview) { padding-inline: .3rem; }
+.markdown-section a.qz-preview {
+  max-width: 100%;
+  padding: .2rem .3rem;
+  vertical-align: top;
+  text-align: start;
+  text-decoration: none;
+}
+.markdown-section .qz-preview + .qz-preview {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+}
+.markdown-section a.qz-preview.qz-log {
+  border-inline-start: 2px solid var(--accent);
+  font-weight: 600;
+}
+.qz-preview > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.qz-tooltip {
+  position: fixed;
+  z-index: 1100;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(24rem, 100vw - 24px);
+  padding: .72rem .95rem;
+  color: var(--ink);
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  box-shadow: 0 6px 24px rgba(32, 22, 42, .15);
+  font-size: .94rem;
+}
+.qz-tooltip .qz-text { padding: 0; }
+.qz-tooltip.qz-log {
+  pointer-events: auto;
+  max-width: min(32rem, 100vw - 24px);
+  max-height: min(36rem, 65vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 1rem 1.2rem;
+}
+.qz-tooltip .qz-title {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--accent-strong);
+  line-height: 1.6;
+  margin-bottom: .6rem;
+  padding-bottom: .55rem;
+  border-bottom: 1px solid var(--line);
+}
+.qz-month {
+  color: var(--accent-strong);
+  margin-top: 1.35rem;
+  padding-bottom: .6rem;
+  font-size: .93rem;
+  letter-spacing: .06em;
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+.qz-post:not([hidden]) {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  column-gap: .75rem;
+  scroll-margin-top: calc(var(--topbar-height) + 1rem);
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.qz-post:has(+ :not(.qz-post)) { margin-bottom: 1.65rem; }
+.qz-post time { color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.5; font-weight: 550; }
+.qz-post time span { display: block; color: var(--text-muted); font-size: .78rem; font-weight: 400; }
+.qz-meta { color: var(--accent); font-size: .85rem; line-height: 1.75; font-weight: 550; }
+.qz-meta small { margin-left: .75rem; color: var(--text-muted); font-weight: 400; font-size: .76rem; }
+.qz-text { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); line-height: 1.85; padding-top: .32rem; }
+.qz-main summary { color: var(--accent-strong); cursor: pointer; font-weight: 600; padding: .24rem 0; }
+.qz-main summary::marker { font-size: .8em; }
+.qz-main summary::after { content: '展开全文'; margin-left: .8rem; font-size: .76rem; color: var(--text-muted); font-weight: 400; }
+.qz-main details[open] summary::after { content: '收起'; }
+:is(.markdown-section .qz-post, .markdown-section .qz-preview, .qz-tooltip) .qz-face { display:inline; width:1.25em; height:1.25em; object-fit:contain; vertical-align:-.25em; margin:0 .06em; box-shadow:none; border:0; }
+.markdown-section .qz-post .qz-photo, .qz-post video {
+  display:block; width:auto; height:auto; max-height: 26rem; max-width:100%; object-fit:contain;
+  margin: .85rem 0 .25rem; border-radius: .45rem; box-shadow:none;
+}
+@media (max-width: 768px) {
+  .markdown-section table:has(.qz-jump) :is(td,th) { padding: .45rem .08rem; font-size: .8rem; text-align:center; }
+  .markdown-section .qz-jump { padding: .2rem .08rem; font-size: .7rem; min-width: 1.8rem; }
+  .markdown-section a.qz-preview { padding-inline: .1rem; }
+  .qz-post:not([hidden]) { grid-template-columns: 3.25rem minmax(0,1fr); column-gap: .4rem; }
+}

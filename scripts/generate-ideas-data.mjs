@@ -94,6 +94,25 @@ function characterCount(source) {
   return Array.from(stripMarkdown(source).replace(/\s/g, '')).length;
 }
 
+export function markdownEntry(relative, source) {
+  const lines = source.split(/\r?\n/);
+  const heading = lines.find((line) => /^#\s+/.test(line));
+  const title = heading ? stripMarkdown(heading.replace(/^#\s+/, '')) : path.basename(relative, '.md');
+  const yearMatch = `${path.basename(relative)} ${title}`.match(/(?:19|20)\d{2}/);
+  const characters = characterCount(source);
+  return {
+    title,
+    route: `/${relative.replace(/\.md$/, '')}`,
+    file: relative,
+    category: categorize(relative, title),
+    year: yearMatch ? Number(yearMatch[0]) : null,
+    characters,
+    minutes: Math.max(1, Math.ceil(characters / 500)),
+    excerpt: firstExcerpt(lines),
+    sections: sectionsFrom(lines)
+  };
+}
+
 export async function collectEntries() {
   const files = (await walk(DOCS_DIR))
     .filter((file) => file.endsWith('.md'))
@@ -104,22 +123,7 @@ export async function collectEntries() {
     const relative = path.relative(ROOT, file).split(path.sep).join('/');
     if (EXCLUDED.has(relative) || relative.startsWith('docs/think/')) continue;
     const source = await readFile(file, 'utf8');
-    const lines = source.split(/\r?\n/);
-    const heading = lines.find((line) => /^#\s+/.test(line));
-    const title = heading ? stripMarkdown(heading.replace(/^#\s+/, '')) : path.basename(file, '.md');
-    const yearMatch = `${path.basename(file)} ${title}`.match(/(?:19|20)\d{2}/);
-    const characters = characterCount(source);
-    entries.push({
-      title,
-      route: `/${relative.replace(/\.md$/, '')}`,
-      file: relative,
-      category: categorize(relative, title),
-      year: yearMatch ? Number(yearMatch[0]) : null,
-      characters,
-      minutes: Math.max(1, Math.ceil(characters / 500)),
-      excerpt: firstExcerpt(lines),
-      sections: sectionsFrom(lines)
-    });
+    entries.push(markdownEntry(relative, source));
   }
 
   const categoryOrder = ['年度片语', '写给自己的信', '成长记录', '灵感收藏'];

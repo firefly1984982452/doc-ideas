@@ -19,9 +19,9 @@
   <link rel="icon" href="./assets/images/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="./site.webmanifest">
   <link rel="stylesheet" href="./assets/vendor/docsify/vue.css">
-  <link rel="stylesheet" href="./assets/css/blog-docsify.css?v=20260830-ui8">
+  <link rel="stylesheet" href="./assets/css/blog-docsify.css?v=20261213-nav1">
   <script>
-    window.DOC_IDEAS_BUILD = '20260830-ui8';
+    window.DOC_IDEAS_BUILD = '20261213-nav1';
     (function () {
       var savedTheme = localStorage.getItem('doc-ideas-theme');
       var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -54,6 +54,7 @@
   </div>
 
   <div id="idea-toast" class="idea-toast" role="status" aria-live="polite" hidden></div>
+  <button id="top-menu-toggle" type="button" aria-controls="top-menu" aria-expanded="false">导航</button>
   <div id="app">正在翻开手札…</div>
   <noscript>这个网站需要启用 JavaScript 才能浏览完整内容。</noscript>
 
@@ -71,14 +72,14 @@
         '/.*/_sidebar.md': '/_sidebar.md',
         '/.*/_navbar.md': '/_navbar.md'
       },
-      mergeNavbar: true,
+      mergeNavbar: false,
       subMaxLevel: 3,
       maxLevel: 4,
       auto2top: true,
       autoHeader: false,
       relativePath: false,
       notFoundPage: '404.md',
-      topMargin: 28,
+      topMargin: 80,
       markdown: {
         breaks: true
       },
@@ -130,13 +131,14 @@
   <script src="./assets/vendor/docsify/docsify-pagination.min.js"></script>
   <script src="./assets/vendor/docsify/docsify-copy-code.min.js"></script>
   <script src="./assets/vendor/docsify/countable.min.js"></script>
-  <script src="./assets/js/resource-loader.js?v=20260830-ui8"></script>
-  <script src="./assets/js/site.js?v=20260830-ui8"></script>
-  <script src="./assets/js/ideas.js?v=20260830-ui8"></script>
-  <script src="./assets/js/diary-calendar.js?v=20260830-ui8"></script>
-  <script src="./assets/js/search.js?v=20260830-ui8"></script>
-  <script src="./assets/js/sidebar.js?v=20260830-ui8"></script>
-  <script src="./assets/js/section-fold.js?v=20260830-ui8"></script>
+  <script src="./assets/js/resource-loader.js?v=20261213-nav1"></script>
+  <script src="./assets/js/site.js?v=20261213-nav1"></script>
+  <script src="./assets/js/ideas.js?v=20261213-nav1"></script>
+  <script src="./assets/js/diary-calendar.js?v=20261213-nav1"></script>
+  <script src="./assets/js/search.js?v=20261213-nav1"></script>
+  <script src="./assets/js/top-nav.js?v=20261213-nav1"></script>
+  <script src="./assets/js/sidebar.js?v=20261213-nav1"></script>
+  <script src="./assets/js/section-fold.js?v=20261213-nav1"></script>
 </body>
 
 </html>
