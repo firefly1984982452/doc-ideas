@@ -2,6 +2,7 @@
   'use strict';
 
   var pendingTimers = new WeakMap();
+  var nodeOwners = new WeakMap();
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function currentRoute() {
@@ -9,7 +10,7 @@
   }
 
   function isFoldablePage() {
-    return /^#\/docs\/(?:idea|letter)\//.test(currentRoute());
+    return /^#\/docs\/(?:idea|letter|think)\//.test(currentRoute());
   }
 
   function sectionTitle(heading) {
@@ -18,22 +19,22 @@
     return (clone.textContent || '本节').trim();
   }
 
+  function headingLevel(heading) {
+    return /^H[1-6]$/.test(heading.tagName) ? Number(heading.tagName.slice(1)) : 0;
+  }
+
   function sectionNodes(heading) {
     var nodes = [];
+    var level = headingLevel(heading);
     var current = heading.nextElementSibling;
-    while (current && !/^(?:H1|H2)$/.test(current.tagName)) {
+    while (current) {
+      var currentLevel = headingLevel(current);
+      if (currentLevel && currentLevel <= level) break;
       if (current.classList.contains('docsify-pagination-container') || current.classList.contains('pagination-item')) break;
       nodes.push(current);
       current = current.nextElementSibling;
     }
     return nodes;
-  }
-
-  // Keep the original heading and anchors. The paper background covers one section only.
-  function isAnnualSummary(heading) {
-    var title = heading.textContent.replace(/\s+/g, '');
-    var match = /^(?:我的)?(\d{4})年(?:生活|度|终)?总结$/.exec(title);
-    return match && window.DocIdeas.normalizeRoute(currentRoute()) === '/docs/idea/' + match[1] + '年的只言片语';
   }
 
   function stateKey(heading, index) {
@@ -50,81 +51,107 @@
     catch (error) { /* Folding still works without storage. */ }
   }
 
-  function setCollapsed(heading, button, nodes, collapsed, options) {
-    var timer = pendingTimers.get(heading);
-    if (timer) window.clearTimeout(timer);
-    pendingTimers.delete(heading);
-
-    heading.classList.toggle('is-section-collapsed', collapsed);
+  function updateLabel(button, title, collapsed) {
+    var action = collapsed ? '展开' : '折叠';
     button.setAttribute('aria-expanded', String(!collapsed));
-    button.setAttribute('aria-label', (collapsed ? '展开' : '折叠') + '“' + sectionTitle(heading) + '”');
-    button.setAttribute('title', collapsed ? '展开本节' : '折叠本节');
-    if (options && options.persist) saveCollapsed(button.dataset.foldKey, collapsed);
+    button.setAttribute('aria-label', action + '“' + title + '”');
+    button.setAttribute('title', action + '本节');
+  }
 
-    if (collapsed) {
-      if (!options || !options.animate || reduceMotion) {
-        nodes.forEach(function (node) {
-          node.classList.remove('is-fold-entering', 'is-fold-leaving');
-          node.hidden = true;
-        });
+  function isNodeCollapsed(node) {
+    var owners = nodeOwners.get(node);
+    return owners && Array.from(owners).some(function (heading) {
+      return heading.classList.contains('is-section-collapsed');
+    });
+  }
+
+  function updateNode(node, animate) {
+    // A node may belong to H2, H3 and H4 simultaneously. Cancel animation per
+    // node so an older parent/child transition cannot overwrite the new state.
+    var timer = pendingTimers.get(node);
+    if (timer) window.clearTimeout(timer);
+    pendingTimers.delete(node);
+    node.classList.remove('is-fold-entering', 'is-fold-leaving');
+
+    if (isNodeCollapsed(node)) {
+      if (!animate || reduceMotion || node.hidden) {
+        node.hidden = true;
         return;
       }
-      nodes.forEach(function (node) {
-        node.classList.remove('is-fold-entering');
-        node.classList.add('is-fold-leaving');
-      });
+      node.classList.add('is-fold-leaving');
       timer = window.setTimeout(function () {
-        nodes.forEach(function (node) {
-          node.hidden = true;
-          node.classList.remove('is-fold-leaving');
-        });
-        pendingTimers.delete(heading);
+        node.hidden = Boolean(isNodeCollapsed(node));
+        node.classList.remove('is-fold-leaving');
+        pendingTimers.delete(node);
       }, 150);
-      pendingTimers.set(heading, timer);
+      pendingTimers.set(node, timer);
       return;
     }
 
-    nodes.forEach(function (node) {
-      node.hidden = false;
-      node.classList.remove('is-fold-leaving');
-      if (options && options.animate && !reduceMotion) node.classList.add('is-fold-entering');
-    });
-    if (options && options.animate && !reduceMotion) {
+    var wasHidden = node.hidden;
+    node.hidden = false;
+    if (animate && !reduceMotion && wasHidden) {
+      node.classList.add('is-fold-entering');
       window.requestAnimationFrame(function () {
-        nodes.forEach(function (node) { node.classList.remove('is-fold-entering'); });
+        node.classList.remove('is-fold-entering');
       });
     }
+  }
+
+  function setCollapsed(heading, button, nodes, collapsed, options) {
+    heading.classList.toggle('is-section-collapsed', collapsed);
+    updateLabel(button, sectionTitle(heading), collapsed);
+    // Persist only H2 preferences. Individual diary entries start expanded.
+    if (options && options.persist && heading.tagName === 'H2') saveCollapsed(button.dataset.foldKey, collapsed);
+    nodes.forEach(function (node) { updateNode(node, options && options.animate); });
   }
 
   function mountHeading(heading, index) {
     if (heading.querySelector('.section-fold-toggle')) return;
     var nodes = sectionNodes(heading);
     if (!nodes.length) return;
-    if (isAnnualSummary(heading)) {
-      var summary = document.createElement('div');
-      summary.className = 'annual-summary';
-      heading.classList.add('annual-summary-title');
-      heading.after(summary);
-      summary.append(...nodes);
-      nodes = [summary];
-    }
-    nodes.forEach(function (node) { node.classList.add('section-fold-item'); });
+    nodes.forEach(function (node) {
+      node.classList.add('section-fold-item');
+      var owners = nodeOwners.get(node);
+      if (!owners) { owners = new Set(); nodeOwners.set(node, owners); }
+      owners.add(heading);
+    });
 
     var key = stateKey(heading, index);
     var button = document.createElement('button');
     button.type = 'button';
-    button.className = 'section-fold-toggle';
+    button.className = 'section-fold-toggle' + (heading.tagName === 'H2' ? '' : ' section-fold-toggle-compact');
     button.dataset.foldKey = key;
     button.innerHTML = '<span aria-hidden="true"></span>';
     heading.classList.add('has-section-fold');
     heading.insertBefore(button, heading.firstChild);
 
-    setCollapsed(heading, button, nodes, savedCollapsed(key), { animate: false, persist: false });
+    setCollapsed(heading, button, nodes, heading.tagName === 'H2' && savedCollapsed(key), { animate: false, persist: false });
     button.addEventListener('click', function (event) {
       event.preventDefault();
       event.stopPropagation();
-      setCollapsed(heading, button, nodes, button.getAttribute('aria-expanded') === 'true', { animate: true, persist: true });
+      var collapsed = button.getAttribute('aria-expanded') === 'true';
+      setCollapsed(heading, button, nodes, collapsed, { animate: true, persist: true });
     });
+  }
+
+  function revealTarget(article, target, options) {
+    if (!target || !article.contains(target)) return;
+    while (target.parentElement && target.parentElement !== article) target = target.parentElement;
+    var current = target;
+    var level = 7;
+    while (current && current !== article) {
+      var currentLevel = headingLevel(current);
+      if (currentLevel && currentLevel < level) {
+        level = currentLevel;
+        var button = current.querySelector('.section-fold-toggle');
+        if (button && button.getAttribute('aria-expanded') === 'false') {
+          setCollapsed(current, button, sectionNodes(current), false, options);
+        }
+        if (level === 1) return;
+      }
+      current = current.previousElementSibling;
+    }
   }
 
   function revealCurrentAnchor(article) {
@@ -134,17 +161,7 @@
     try { anchor = decodeURIComponent(anchor); } catch (error) { /* Keep the original anchor. */ }
     var target = document.getElementById(anchor);
     if (!target || !article.contains(target)) return;
-    var current = target;
-    while (current && current !== article) {
-      if (current.tagName === 'H2') {
-        var button = current.querySelector('.section-fold-toggle');
-        if (button && button.getAttribute('aria-expanded') === 'false') {
-          setCollapsed(current, button, sectionNodes(current), false, { animate: true, persist: true });
-        }
-        break;
-      }
-      current = current.previousElementSibling || current.parentElement;
-    }
+    revealTarget(article, target, { animate: true, persist: true });
     window.setTimeout(function () {
       var previousBehavior = document.documentElement.style.scrollBehavior;
       document.documentElement.style.scrollBehavior = 'auto';
@@ -157,10 +174,16 @@
     if (!isFoldablePage()) return;
     var article = document.querySelector('.markdown-section');
     if (!article) return;
-    Array.from(article.children).filter(function (element) { return element.tagName === 'H2'; }).forEach(mountHeading);
+    Array.from(article.children).filter(function (element) { return /^(?:H2|H3|H4)$/.test(element.tagName); }).forEach(mountHeading);
     window.setTimeout(function () { revealCurrentAnchor(article); }, 0);
   }
 
+  // A second calendar click on the same date does not fire hashchange.
+  window.DocIdeasSectionFold = {
+    reveal: function (article, target) {
+      revealTarget(article, target, { animate: false, persist: true });
+    }
+  };
   document.addEventListener('doc-ideas:rendered', mount);
   window.addEventListener('hashchange', function () { window.setTimeout(mount, 60); });
   document.addEventListener('DOMContentLoaded', mount);

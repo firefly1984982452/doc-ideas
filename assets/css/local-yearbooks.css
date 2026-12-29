@@ -1,6 +1,7 @@
 /* This stylesheet is linked only when the local yearbook collection is enabled. */
 .markdown-section:has(#各阶段年历) table {
   display: table;
+  width: 100%;
   font: 1rem/1.85 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
   margin: 1.1rem 0;
   white-space: normal;
@@ -41,6 +42,7 @@
 .markdown-section:has(blockquote a[href$="/各阶段年历"]) table:has(th:nth-child(7)),
 .markdown-section table:has(img[src*="/yearbook-photos/"]) {
   display: table;
+  width: 100%;
   table-layout: fixed;
   overflow-wrap: anywhere;
   white-space: normal;
@@ -100,6 +102,7 @@
 
 /* QQ 空间记录只在本机年历中显示。 */
 .markdown-section table:has(.qz-jump) {
+  width: 100%;
   table-layout: fixed;
   overflow-wrap: anywhere;
   white-space: normal;

@@ -52,10 +52,22 @@
     progress.style.transform = 'scaleX(' + (read / readable) + ')';
   }
 
-  function indentAuthoredLines() {
+  function formatArticle() {
     if (document.body.classList.contains('home-page') || document.body.classList.contains('archive-page')) return;
 
-    document.querySelectorAll('.markdown-section > p:not(.article-meta)').forEach(function (paragraph) {
+    var article = document.querySelector('.markdown-section');
+    if (!article) return;
+    var last = article.lastElementChild;
+    if (last && last.matches('.docsify-pagination-container, .pagination-item')) last = last.previousElementSibling;
+    while (last && last.tagName === 'HR') {
+      var previous = last.previousElementSibling;
+      last.remove();
+      last = previous;
+    }
+
+    article.querySelectorAll(':scope > p:not(.article-meta)').forEach(function (paragraph) {
+      paragraph.classList.toggle('reading-date', /^\s*date\s*:/i.test(paragraph.textContent));
+      paragraph.classList.toggle('reading-image-paragraph', Boolean(paragraph.querySelector('img:not(.emoji)')));
       var children = Array.prototype.slice.call(paragraph.childNodes);
       var hasLineBreak = children.some(function (node) { return node.nodeName === 'BR'; });
       if (!hasLineBreak) return;
@@ -79,6 +91,19 @@
       paragraph.replaceChildren(fragment);
       paragraph.classList.add('has-authored-lines');
     });
+
+    // Use the authored image description, never a filename or a local photo path.
+    article.querySelectorAll('p img[alt]:not(.emoji)').forEach(function (image) {
+      var text = image.alt.trim();
+      if (!text || image.closest('.reading-image-with-caption, figure, table, .qz-post')) return;
+      var wrapper = document.createElement('span');
+      wrapper.className = 'reading-image-with-caption';
+      var caption = document.createElement('span');
+      caption.className = 'reading-image-caption';
+      caption.textContent = text;
+      image.replaceWith(wrapper);
+      wrapper.append(image, caption);
+    });
   }
 
   window.addEventListener('scroll', updateProgress, { passive: true });
@@ -88,7 +113,7 @@
     window.requestAnimationFrame(updateProgress);
   });
   document.addEventListener('doc-ideas:rendered', function () {
-    indentAuthoredLines();
+    formatArticle();
     updateProgress();
   });
 

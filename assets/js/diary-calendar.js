@@ -324,15 +324,7 @@
     function revealExistingTarget(id) {
       var target = document.getElementById(id);
       if (!target) return;
-      var current = target;
-      while (current && current !== article) {
-        if (current.tagName === 'H2') {
-          var fold = current.querySelector('.section-fold-toggle[aria-expanded="false"]');
-          if (fold) fold.click();
-          break;
-        }
-        current = current.previousElementSibling || current.parentElement;
-      }
+      if (global.DocIdeasSectionFold) global.DocIdeasSectionFold.reveal(article, target);
       global.setTimeout(function () { target.scrollIntoView({ block: 'start' }); }, 180);
     }
 
@@ -348,7 +340,7 @@
       var id = button.dataset.targetId;
       var nextHash = '#' + route + '?id=' + encodeURIComponent(id);
       close(false);
-      if (global.location.hash === nextHash) revealExistingTarget(id);
+      if (currentAnchor() === id) revealExistingTarget(id);
       else global.location.hash = nextHash;
     });
 
