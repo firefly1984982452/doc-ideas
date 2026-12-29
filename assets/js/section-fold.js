@@ -29,6 +29,13 @@
     return nodes;
   }
 
+  // Keep the original heading and anchors. The paper background covers one section only.
+  function isAnnualSummary(heading) {
+    var title = heading.textContent.replace(/\s+/g, '');
+    var match = /^(?:我的)?(\d{4})年(?:生活|度|终)?总结$/.exec(title);
+    return match && window.DocIdeas.normalizeRoute(currentRoute()) === '/docs/idea/' + match[1] + '年的只言片语';
+  }
+
   function stateKey(heading, index) {
     return 'doc-ideas:fold:' + currentRoute() + ':' + (heading.id || index);
   }
@@ -93,6 +100,14 @@
     if (heading.querySelector('.section-fold-toggle')) return;
     var nodes = sectionNodes(heading);
     if (!nodes.length) return;
+    if (isAnnualSummary(heading)) {
+      var summary = document.createElement('div');
+      summary.className = 'annual-summary';
+      heading.classList.add('annual-summary-title');
+      heading.after(summary);
+      summary.append(...nodes);
+      nodes = [summary];
+    }
     nodes.forEach(function (node) { node.classList.add('section-fold-item'); });
 
     var key = stateKey(heading, index);

@@ -631,7 +631,8 @@ body:not(.close) .content { left: var(--sidebar-width); }
 .markdown-section p { margin: 0 0 1.05em; }
 body:not(.home-page):not(.archive-page) .markdown-section > p:not(.article-meta) { text-indent: 2em; }
 body:not(.home-page):not(.archive-page) .markdown-section > p.has-authored-lines { text-indent: 0; }
-body:not(.home-page):not(.archive-page) .markdown-section > p.has-authored-lines > .authored-line {
+body:not(.home-page):not(.archive-page) .markdown-section > p.has-authored-lines > .authored-line,
+.markdown-section .annual-summary > p.has-authored-lines > .authored-line {
   display: block;
   tab-size: 4;
   text-indent: 2em;
@@ -707,6 +708,83 @@ body:not(.home-page):not(.archive-page) .markdown-section > p.has-authored-lines
 .markdown-section td { border-color: var(--line); padding: .62rem .72rem; }
 .markdown-section table thead tr { background: var(--accent-pale); }
 .markdown-section th { color: var(--ink); }
+
+/* 年度片语里的年终总结，沿用 mdnice 方格纸样式 */
+.markdown-section h2.annual-summary-title,
+.markdown-section .annual-summary {
+  margin-inline: auto;
+  max-width: 677px;
+  text-rendering: auto;
+  -webkit-font-smoothing: auto;
+}
+
+.annual-summary-title > .anchor,
+.annual-summary h3 > .anchor { transition: none; }
+
+.markdown-section h2.annual-summary-title {
+  color: var(--ink) !important;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
+.markdown-section .annual-summary {
+  --summary-grid: rgba(50, 0, 0, .05);
+  background:
+    linear-gradient(90deg, var(--summary-grid), transparent 6.76%) 0 0 / 20px 20px,
+    linear-gradient(0deg, var(--summary-grid), transparent 9.46%) 0 0 / 20px 20px;
+  color: #595959;
+  display: flow-root;
+  font: 16px/1.5 Optima, "Microsoft YaHei", PingFangSC-Regular, "PingFang SC", serif;
+  overflow-wrap: anywhere;
+  padding: 0 10px;
+  text-align: left;
+}
+
+html[data-theme='dark'] .annual-summary {
+  --summary-grid: rgba(241, 221, 255, .09);
+  color: var(--text);
+}
+
+.markdown-section .annual-summary > p {
+  letter-spacing: .02em;
+  line-height: 1.8;
+  margin: 0;
+  padding: 8px 0;
+  text-indent: 2em;
+  word-spacing: normal;
+}
+
+.markdown-section .annual-summary h3 {
+  border-bottom: 2px solid #dec6fb;
+  color: inherit;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1.5;
+  letter-spacing: normal;
+  margin: 30px auto 15px;
+  max-width: 100%;
+  padding: 0;
+  text-align: center;
+  width: fit-content;
+}
+
+.markdown-section .annual-summary h3::before { content: none; }
+.markdown-section .annual-summary ul { list-style-type: circle; }
+.markdown-section .annual-summary :is(ul, ol) {
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 8px 0;
+  padding-left: 25px;
+  word-spacing: normal;
+}
+.markdown-section .annual-summary li { margin: 5px 0; }
+.markdown-section .annual-summary li::marker { color: var(--ink); }
+.markdown-section .annual-summary li > p { line-height: inherit; margin: 0; word-spacing: normal; }
+.markdown-section .annual-summary img { border-radius: 0; box-shadow: none; margin: 0 auto; }
 
 .article-meta-row {
   align-items: center;
