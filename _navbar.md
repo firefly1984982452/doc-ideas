@@ -1,6 +1,6 @@
 - [首页](/)
 - [全部档案](/docs/archive.md)
-- [只言片语](/docs/idea/2026年的只言片语.md)
+- [只言片语](/docs/idea/2027年的只言片语.md)
 - [成长年历](/docs/idea/2022年历及月总结.md)
 - [年度归档](/docs/archive.md)
 - [写给自己](#)
